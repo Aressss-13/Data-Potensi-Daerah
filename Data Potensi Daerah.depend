@@ -1,0 +1,6 @@
+# depslib dependency file v1.0
+1797079539 source:e:\struktur data\data potensi daerah\main.cpp
+	<iostream>
+	<string>
+	<iomanip>
+
