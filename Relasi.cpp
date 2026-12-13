@@ -1,16 +1,40 @@
 
 #include <iostream>
+#include <sstream>
+#include <string>
 #include "Daerah.h"
 #include "Potensi.h"
 #include "Relasi.h"
 
 using namespace std;
 
+int bacaIDRelasi(const string &pesan) {
+    string input;
+    string sisa;
+    int id;
+
+    while (true) {
+        cout << pesan;
+        getline(cin >> ws, input);
+
+        stringstream cek(input);
+
+        if ((cek >> id) && !(cek >> sisa) && id > 0) {
+            return id;
+        }
+
+        cout << "Input tidak valid! Masukkan ID berupa angka positif.\n";
+    }
+}
+
 bool cekRelasi(Daerah *d, Potensi *p) {
     Relasi *r = d->firstRelasi;
 
     while (r != nullptr) {
-        if (r->child == p) return true;
+        if (r->child == p) {
+            return true;
+        }
+
         r = r->next;
     }
 
@@ -18,13 +42,8 @@ bool cekRelasi(Daerah *d, Potensi *p) {
 }
 
 void tambahRelasi(ListDaerah Ld, ListPotensi Lp) {
-    int idDaerah, idPotensi;
-
-    cout << "ID Daerah: ";
-    cin >> idDaerah;
-
-    cout << "ID Potensi: ";
-    cin >> idPotensi;
+    int idDaerah = bacaIDRelasi("ID Daerah: ");
+    int idPotensi = bacaIDRelasi("ID Potensi: ");
 
     Daerah *d = cariDaerah(Ld, idDaerah);
     Potensi *p = cariPotensi(Lp, idPotensi);
@@ -40,6 +59,7 @@ void tambahRelasi(ListDaerah Ld, ListPotensi Lp) {
     }
 
     Relasi *r = new Relasi;
+
     r->child = p;
     r->next = d->firstRelasi;
     d->firstRelasi = r;
@@ -48,10 +68,7 @@ void tambahRelasi(ListDaerah Ld, ListPotensi Lp) {
 }
 
 void cariDaerahDariPotensi(ListDaerah Ld, ListPotensi Lp) {
-    int id;
-
-    cout << "ID Potensi: ";
-    cin >> id;
+    int id = bacaIDRelasi("ID Potensi: ");
 
     Potensi *p = cariPotensi(Lp, id);
 
@@ -62,6 +79,9 @@ void cariDaerahDariPotensi(ListDaerah Ld, ListPotensi Lp) {
 
     bool ditemukan = false;
     Daerah *d = Ld.first;
+
+    cout << "Daerah yang memiliki potensi "
+         << p->nama << ":\n";
 
     while (d != nullptr) {
         if (cekRelasi(d, p)) {
@@ -78,10 +98,7 @@ void cariDaerahDariPotensi(ListDaerah Ld, ListPotensi Lp) {
 }
 
 void hapusPotensi(ListDaerah Ld, ListPotensi &Lp) {
-    int id;
-
-    cout << "ID Potensi yang dihapus: ";
-    cin >> id;
+    int id = bacaIDRelasi("ID Potensi yang dihapus: ");
 
     Potensi *p = cariPotensi(Lp, id);
 
@@ -90,6 +107,7 @@ void hapusPotensi(ListDaerah Ld, ListPotensi &Lp) {
         return;
     }
 
+    // Menghapus semua relasi yang mengarah ke potensi
     Daerah *d = Ld.first;
 
     while (d != nullptr) {
@@ -98,22 +116,26 @@ void hapusPotensi(ListDaerah Ld, ListPotensi &Lp) {
 
         while (r != nullptr) {
             if (r->child == p) {
-                if (prev == nullptr)
+                Relasi *hapus = r;
+
+                if (prev == nullptr) {
                     d->firstRelasi = r->next;
-                else
+                } else {
                     prev->next = r->next;
+                }
 
-                delete r;
-                break;
+                r = r->next;
+                delete hapus;
+            } else {
+                prev = r;
+                r = r->next;
             }
-
-            prev = r;
-            r = r->next;
         }
 
         d = d->next;
     }
 
+    // Menghapus potensi dari Single Linked List
     Potensi *q = Lp.first;
     Potensi *prev = nullptr;
 
@@ -122,12 +144,13 @@ void hapusPotensi(ListDaerah Ld, ListPotensi &Lp) {
         q = q->next;
     }
 
-    if (prev == nullptr)
+    if (prev == nullptr) {
         Lp.first = p->next;
-    else
+    } else {
         prev->next = p->next;
+    }
 
     delete p;
+
     cout << "Potensi berhasil dihapus!\n";
 }
-
