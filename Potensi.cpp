@@ -1,10 +1,56 @@
 
 #include <iostream>
-#include <limits>
+#include <sstream>
+#include <string>
+#include <cctype>
 #include "Potensi.h"
 #include "Daerah.h"
 
 using namespace std;
+
+int bacaIDPotensi() {
+    string input;
+    string sisa;
+    int id;
+
+    while (true) {
+        cout << "ID Potensi: ";
+        getline(cin >> ws, input);
+
+        stringstream cek(input);
+
+        if ((cek >> id) && !(cek >> sisa) && id > 0) {
+            return id;
+        }
+
+        cout << "Input tidak valid! ID harus berupa angka positif.\n";
+    }
+}
+
+string bacaTeksPotensi(const string &pesan) {
+    string teks;
+    bool hanyaAngka;
+
+    while (true) {
+        cout << pesan;
+        getline(cin >> ws, teks);
+
+        hanyaAngka = !teks.empty();
+
+        for (char c : teks) {
+            if (!isdigit(static_cast<unsigned char>(c))) {
+                hanyaAngka = false;
+                break;
+            }
+        }
+
+        if (!teks.empty() && !hanyaAngka) {
+            return teks;
+        }
+
+        cout << "Input tidak valid! Masukkan teks yang benar.\n";
+    }
+}
 
 void createListPotensi(ListPotensi &L) {
     L.first = nullptr;
@@ -14,7 +60,10 @@ Potensi* cariPotensi(ListPotensi L, int id) {
     Potensi *p = L.first;
 
     while (p != nullptr) {
-        if (p->id == id) return p;
+        if (p->id == id) {
+            return p;
+        }
+
         p = p->next;
     }
 
@@ -22,25 +71,21 @@ Potensi* cariPotensi(ListPotensi L, int id) {
 }
 
 void tambahPotensi(ListPotensi &L) {
-    Potensi *p = new Potensi;
+    int id = bacaIDPotensi();
 
-    cout << "ID Potensi: ";
-    cin >> p->id;
-
-    if (cariPotensi(L, p->id) != nullptr) {
+    if (cariPotensi(L, id) != nullptr) {
         cout << "ID sudah digunakan!\n";
-        delete p;
         return;
     }
 
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    string nama = bacaTeksPotensi("Nama Potensi: ");
+    string kategori = bacaTeksPotensi("Kategori: ");
 
-    cout << "Nama Potensi: ";
-    getline(cin, p->nama);
+    Potensi *p = new Potensi;
 
-    cout << "Kategori: ";
-    getline(cin, p->kategori);
-
+    p->id = id;
+    p->nama = nama;
+    p->kategori = kategori;
     p->next = nullptr;
 
     if (L.first == nullptr) {
@@ -66,12 +111,14 @@ void tampilSemuaPotensi(ListPotensi L) {
         return;
     }
 
+    cout << "\n=== DAFTAR POTENSI DAERAH ===\n";
+
     while (p != nullptr) {
-        cout << p->id << " - "
-             << p->nama << " - "
-             << p->kategori << endl;
+        cout << "ID: " << p->id << endl;
+        cout << "Nama: " << p->nama << endl;
+        cout << "Kategori: " << p->kategori << endl;
+        cout << "--------------------------\n";
 
         p = p->next;
     }
 }
-
