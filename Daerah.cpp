@@ -1,10 +1,77 @@
 
 #include <iostream>
-#include <limits>
+#include <sstream>
+#include <string>
+#include <cctype>
+#include <cmath>
+#include <iomanip>
 #include "Daerah.h"
 #include "Potensi.h"
+#include "Relasi.h"
 
 using namespace std;
+
+int bacaID(const string &pesan) {
+    string input, sisa;
+    int nilai;
+
+    while (true) {
+        cout << pesan;
+        getline(cin >> ws, input);
+
+        stringstream cek(input);
+
+        if ((cek >> nilai) && !(cek >> sisa) && nilai > 0) {
+            return nilai;
+        }
+
+        cout << "Input tidak valid! Masukkan angka positif.\n";
+    }
+}
+
+string bacaTeks(const string &pesan) {
+    string teks;
+    bool hanyaAngka;
+
+    while (true) {
+        cout << pesan;
+        getline(cin >> ws, teks);
+
+        hanyaAngka = !teks.empty();
+
+        for (char c : teks) {
+            if (!isdigit(static_cast<unsigned char>(c))) {
+                hanyaAngka = false;
+                break;
+            }
+        }
+
+        if (!teks.empty() && !hanyaAngka) {
+            return teks;
+        }
+
+        cout << "Input tidak valid! Masukkan teks yang benar.\n";
+    }
+}
+
+double bacaPendapatan() {
+    string input, sisa;
+    double nilai;
+
+    while (true) {
+        cout << "Pendapatan: ";
+        getline(cin >> ws, input);
+
+        stringstream cek(input);
+
+        if ((cek >> nilai) && !(cek >> sisa) &&
+            isfinite(nilai) && nilai >= 0) {
+            return nilai;
+        }
+
+        cout << "Input tidak valid! Pendapatan harus berupa angka dan tidak boleh negatif.\n";
+    }
+}
 
 void createListDaerah(ListDaerah &L) {
     L.first = nullptr;
@@ -14,7 +81,9 @@ Daerah* cariDaerah(ListDaerah L, int id) {
     Daerah *p = L.first;
 
     while (p != nullptr) {
-        if (p->id == id) return p;
+        if (p->id == id) {
+            return p;
+        }
         p = p->next;
     }
 
@@ -22,28 +91,23 @@ Daerah* cariDaerah(ListDaerah L, int id) {
 }
 
 void tambahDaerah(ListDaerah &L) {
-    Daerah *p = new Daerah;
+    int id = bacaID("ID Daerah: ");
 
-    cout << "ID Daerah: ";
-    cin >> p->id;
-
-    if (cariDaerah(L, p->id) != nullptr) {
+    if (cariDaerah(L, id) != nullptr) {
         cout << "ID sudah digunakan!\n";
-        delete p;
         return;
     }
 
-    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    string nama = bacaTeks("Nama Daerah: ");
+    string provinsi = bacaTeks("Provinsi: ");
+    double pendapatan = bacaPendapatan();
 
-    cout << "Nama Daerah: ";
-    getline(cin, p->nama);
+    Daerah *p = new Daerah;
 
-    cout << "Provinsi: ";
-    getline(cin, p->provinsi);
-
-    cout << "Pendapatan: ";
-    cin >> p->pendapatan;
-
+    p->id = id;
+    p->nama = nama;
+    p->provinsi = provinsi;
+    p->pendapatan = pendapatan;
     p->firstRelasi = nullptr;
     p->prev = nullptr;
     p->next = L.first;
@@ -58,10 +122,7 @@ void tambahDaerah(ListDaerah &L) {
 }
 
 void hapusDaerah(ListDaerah &L) {
-    int id;
-
-    cout << "ID Daerah yang dihapus: ";
-    cin >> id;
+    int id = bacaID("ID Daerah yang dihapus: ");
 
     Daerah *p = cariDaerah(L, id);
 
@@ -89,9 +150,19 @@ void hapusDaerah(ListDaerah &L) {
     }
 
     delete p;
+
     cout << "Daerah berhasil dihapus!\n";
 }
+string formatRupiah(double angka) {
+    long long nilai = static_cast<long long>(angka);
+    string hasil = to_string(nilai);
 
+    for (int i = static_cast<int>(hasil.length()) - 3; i > 0; i -= 3) {
+        hasil.insert(i, ".");
+    }
+
+    return "Rp" + hasil;
+}
 void tampilSemuaDaerah(ListDaerah L) {
     Daerah *d = L.first;
 
@@ -104,17 +175,21 @@ void tampilSemuaDaerah(ListDaerah L) {
         cout << "\nID: " << d->id
              << "\nNama: " << d->nama
              << "\nProvinsi: " << d->provinsi
-             << "\nPendapatan: " << d->pendapatan
+             << "\nPendapatan: " << formatRupiah(d->pendapatan)
              << "\nPotensi: ";
 
         Relasi *r = d->firstRelasi;
 
-        if (r == nullptr) cout << "Belum ada";
+        if (r == nullptr) {
+            cout << "Belum ada";
+        }
 
         while (r != nullptr) {
             cout << r->child->nama;
 
-            if (r->next != nullptr) cout << ", ";
+            if (r->next != nullptr) {
+                cout << ", ";
+            }
 
             r = r->next;
         }
@@ -125,10 +200,7 @@ void tampilSemuaDaerah(ListDaerah L) {
 }
 
 void cariPotensiDariDaerah(ListDaerah L) {
-    int id;
-
-    cout << "ID Daerah: ";
-    cin >> id;
+    int id = bacaID("ID Daerah: ");
 
     Daerah *d = cariDaerah(L, id);
 
@@ -140,6 +212,11 @@ void cariPotensiDariDaerah(ListDaerah L) {
     Relasi *r = d->firstRelasi;
 
     cout << "Potensi " << d->nama << ":\n";
+
+    if (r == nullptr) {
+        cout << "Belum ada potensi yang terhubung.\n";
+        return;
+    }
 
     while (r != nullptr) {
         cout << "- " << r->child->nama << endl;
@@ -158,19 +235,20 @@ void tampilKayaMiskin(ListDaerah L) {
     Daerah *p = L.first->next;
 
     while (p != nullptr) {
-        if (p->pendapatan > kaya->pendapatan)
+        if (p->pendapatan > kaya->pendapatan) {
             kaya = p;
+        }
 
-        if (p->pendapatan < miskin->pendapatan)
+        if (p->pendapatan < miskin->pendapatan) {
             miskin = p;
+        }
 
         p = p->next;
     }
 
     cout << "Daerah terkaya: " << kaya->nama
-         << " (" << kaya->pendapatan << ")\n";
+     << " (" << formatRupiah(kaya->pendapatan) << ")\n";
 
     cout << "Daerah termiskin: " << miskin->nama
-         << " (" << miskin->pendapatan << ")\n";
+     << " (" << formatRupiah(miskin->pendapatan) << ")\n";
 }
-
